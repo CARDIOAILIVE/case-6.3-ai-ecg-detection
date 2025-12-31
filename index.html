@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case 6.3: AI LV Dysfunction Prediction - Module 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-blue: #2C5F7D; --light-blue: #52B5E5; --success-green: #2C5F2D; --warning-yellow: #FFC107; --danger-red: #DC3545; --page-bg: #F8F9FA; --text-dark: #212529; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text-dark); background: var(--page-bg); }
+        .header { background: linear-gradient(135deg, var(--light-blue), var(--primary-blue)); color: white; padding: 40px 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .case-section { background: white; padding: 35px; margin: 25px 0; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .section-title { font-size: 1.8rem; color: var(--primary-blue); margin-bottom: 20px; border-bottom: 3px solid var(--light-blue); padding-bottom: 10px; }
+        .patient-card { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--primary-blue); }
+        .vital-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .vital-box { background: white; padding: 15px; border-radius: 8px; border-left: 4px solid var(--success-green); }
+        .vital-label { font-size: 0.9rem; color: var(--text-dark); opacity: 0.8; margin-bottom: 5px; }
+        .vital-value { font-size: 1.5rem; font-weight: 700; color: var(--primary-blue); }
+        .ai-analysis { background: #FFF9E6; padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--warning-yellow); }
+        .finding-box { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .severity-badge { padding: 6px 15px; border-radius: 15px; font-size: 0.85rem; font-weight: 600; }
+        .severity-high { background: #FFCDD2; color: #C62828; }
+        .severity-moderate { background: #FFF9C4; color: #F57F17; }
+        .severity-normal { background: #C8E6C9; color: #2C5F2D; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border: 1px solid #DDD; }
+        .data-table th { background: var(--primary-blue); color: white; font-weight: 600; }
+        .data-table tr:nth-child(even) { background: #F8F9FA; }
+        .question-box { background: #E8F5E9; padding: 25px; margin: 25px 0; border-radius: 10px; border-left: 5px solid var(--success-green); }
+        .question-title { font-size: 1.3rem; font-weight: 700; color: var(--success-green); margin-bottom: 15px; }
+        .options { margin: 20px 0; }
+        .option { 
+            background: white; 
+            padding: 20px 25px; 
+            margin: 18px 0; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            border: 2px solid transparent; 
+            line-height: 1.8;
+            font-size: 1.05rem;
+            display: block;
+        }
+        .option:hover { border-color: var(--light-blue); background: #E3F2FD; transform: translateX(5px); transition: all 0.3s; }
+        .option input[type="radio"] { margin-right: 15px; vertical-align: middle; }
+        .btn { display: inline-block; padding: 12px 30px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #1B5A8A; transform: translateY(-2px); }
+        .feedback { display: none; padding: 25px 30px; margin: 25px 0; border-radius: 10px; font-size: 1.05rem; line-height: 1.9; }
+        .feedback.correct { background: #C8E6C9; border-left: 6px solid var(--success-green); display: block; box-shadow: 0 3px 10px rgba(44,95,45,0.2); }
+        .feedback.incorrect { background: #FFCDD2; border-left: 6px solid var(--danger-red); display: block; box-shadow: 0 3px 10px rgba(220,53,69,0.2); }
+        .expert-commentary { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); padding: 25px; border-radius: 10px; margin: 25px 0; border-left: 5px solid #5C6BC0; }
+        .ecg-strip { background: #000; color: #0F0; padding: 15px; font-family: monospace; border-radius: 8px; margin: 15px 0; }
+        @media (max-width: 768px) { .vital-grid { grid-template-columns: 1fr; } }
+            strong { font-weight: 700; color: var(--primary-blue); }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔮 Case 6.3: AI-ECG LV Dysfunction Prediction</h1>
+        <p>Silent Cardiomyopathy Detection from "Normal" ECG</p>
+        <p style="margin-top: 10px; font-size: 0.95rem;">Module 2: Clinical Applications | Week 6</p>
+    </div>
+
+    <div class="container">
+        <div class="case-section">
+            <h2 class="section-title">Patient Presentation</h2>
+            <div class="patient-card">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">Clinical Scenario</h3>
+                <p style="line-height: 1.8; margin-bottom: 15px;">
+                    <strong>58-year-old male</strong> presents for annual physical. No cardiac symptoms—no chest pain, dyspnea, orthopnea, or edema. 
+                    Recently diagnosed with Type 2 diabetes (HbA1c 8.2%). Patient is active, walks 3 miles daily without limitations. 
+                    Routine 12-lead ECG ordered as part of diabetes screening protocol appears visually normal to reviewing physician.
+                </p>
+                <p><strong>Chief Complaint:</strong> "I feel fine—just here for my yearly checkup"</p>
+            </div>
+
+            <div class="vital-grid">
+                <div class="vital-box"><div class="vital-label">Age / Gender</div><div class="vital-value">58 / Male</div></div>
+                <div class="vital-box"><div class="vital-label">Blood Pressure</div><div class="vital-value">136/84 mmHg</div></div>
+                <div class="vital-box"><div class="vital-label">Heart Rate</div><div class="vital-value">72 bpm</div></div>
+                <div class="vital-box"><div class="vital-label">BMI</div><div class="vital-value">31.2 kg/m²</div></div>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">Medical History</h3>
+            <ul style="line-height: 2; margin-left: 25px;">
+                <li>Type 2 Diabetes Mellitus (newly diagnosed 6 months ago, HbA1c 8.2%)</li>
+                <li>Hypertension (diagnosed 3 years ago, moderately controlled)</li>
+                <li>Hyperlipidemia (on statin)</li>
+                <li>Obesity (BMI 31.2)</li>
+                <li>No known cardiac history</li>
+                <li>Family history: Mother with heart failure at age 70</li>
+                <li>Non-smoker, occasional alcohol</li>
+            </ul>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">Current Medications</h3>
+            <table class="data-table">
+                <tr><th>Medication</th><th>Dose</th><th>Indication</th></tr>
+                <tr><td>Metformin</td><td>1000 mg BID</td><td>Type 2 diabetes</td></tr>
+                <tr><td>Lisinopril</td><td>20 mg daily</td><td>Hypertension</td></tr>
+                <tr><td>Atorvastatin</td><td>40 mg daily</td><td>Hyperlipidemia</td></tr>
+            </table>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Conventional ECG Interpretation</h2>
+            <div class="finding-box">
+                <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Physician Visual Read</h4>
+                <div class="ecg-strip">
+════════════════════════════════════════════════════════
+  12-LEAD ECG INTERPRETATION (Conventional Read)
+════════════════════════════════════════════════════════
+Rate:               72 bpm (normal)
+Rhythm:             Normal sinus rhythm
+Axis:               Normal (-15°)
+Intervals:          PR 162 ms, QRS 96 ms, QT/QTc 398/420 ms
+                    All within normal limits
+
+Waveform Analysis:
+  P waves:          Normal morphology
+  QRS complexes:    Normal voltage, no pathologic Q waves
+  ST segments:      No elevation or depression
+  T waves:          Normal, no inversion
+
+IMPRESSION: Normal 12-lead ECG. No acute findings.
+════════════════════════════════════════════════════════
+                </div>
+                <p style="padding: 12px; background: #E8F5E9; border-radius: 6px; margin-top: 10px;">
+                    <strong>Physician Interpretation:</strong> "Reassuring normal ECG. No further workup indicated."
+                </p>
+            </div>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">AI-ECG Deep Learning Analysis</h2>
+            <div class="ai-analysis">
+                <h3 style="color: #C62828; margin-bottom: 15px;">🤖 Mayo Clinic AI Algorithm Output</h3>
+                <p style="margin-bottom: 20px;">
+                    Convolutional neural network trained on 44,959 paired ECG-echocardiogram studies analyzes subtle patterns 
+                    invisible to human eye to predict LV systolic dysfunction (EF ≤35%).
+                </p>
+                
+                <div class="finding-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="color: var(--primary-blue);">AI Prediction Result</h4>
+                        <span class="severity-badge severity-high">High Risk</span>
+                    </div>
+                    <table class="data-table">
+                        <tr><th>AI Parameter</th><th>Value</th><th>Interpretation</th></tr>
+                        <tr style="background: #FFEBEE;">
+                            <td><strong>Predicted Probability of EF ≤35%</strong></td>
+                            <td><strong>87.3%</strong></td>
+                            <td><strong>⚠️ High likelihood of significant LV dysfunction</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Confidence Interval</td>
+                            <td>82.1% - 92.5%</td>
+                            <td>High confidence prediction</td>
+                        </tr>
+                        <tr>
+                            <td>Model AUC (validation)</td>
+                            <td>0.93</td>
+                            <td>Excellent discriminative ability</td>
+                        </tr>
+                        <tr>
+                            <td>Algorithm Version</td>
+                            <td>v2.1 (Nature Medicine 2019)</td>
+                            <td>Validated on 52,870 patients</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">AI Model Performance Metrics</h4>
+                    <table class="data-table">
+                        <tr><th>Metric</th><th>Value</th><th>Clinical Meaning</th></tr>
+                        <tr><td><strong>Sensitivity</strong></td><td>86.3%</td><td>Detects 86% of patients with EF ≤35%</td></tr>
+                        <tr><td><strong>Specificity</strong></td><td>85.7%</td><td>Correctly identifies 86% without dysfunction</td></tr>
+                        <tr><td><strong>PPV (at 10% prevalence)</strong></td><td>37.8%</td><td>38% with positive test have EF ≤35%</td></tr>
+                        <tr><td><strong>NPV (at 10% prevalence)</strong></td><td>98.5%</td><td>98.5% with negative test do NOT have EF ≤35%</td></tr>
+                        <tr><td><strong>Number Needed to Screen</strong></td><td>9.8</td><td>Screen ~10 to find 1 occult LV dysfunction</td></tr>
+                    </table>
+                </div>
+
+                <div class="finding-box">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 15px;">What is the AI "Seeing"?</h4>
+                    <p style="line-height: 1.8; margin-bottom: 15px;">
+                        The deep learning model detects <strong>subtle voltage changes, conduction delays, and repolarization patterns</strong> 
+                        imperceptible to humans that correlate with:
+                    </p>
+                    <ul style="line-height: 2; margin-left: 25px;">
+                        <li>Subclinical myocardial fiber disarray</li>
+                        <li>Early remodeling and wall motion abnormalities</li>
+                        <li>Altered depolarization sequences from regional dysfunction</li>
+                        <li>Subtle voltage reductions from ventricular dilation</li>
+                        <li>Repolarization heterogeneity patterns</li>
+                    </ul>
+                    <p style="margin-top: 15px; padding: 12px; background: #FFF3E0; border-radius: 6px;">
+                        <strong>Key Insight:</strong> AI learned patterns from 44,959 ECG-echo pairs that humans cannot perceive. 
+                        This is true "augmented intelligence"—not replacing cardiologists, but seeing beyond human visual limits.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Confirmatory Echocardiogram</h2>
+            <div class="finding-box">
+                <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Transthoracic Echo Results</h4>
+                <p style="margin-bottom: 15px; padding: 12px; background: #FFEBEE; border-radius: 6px;">
+                    <strong>Ordered based on AI prediction:</strong> Patient asymptomatic, normal conventional ECG read, 
+                    but AI algorithm flagged high risk—prompting echo evaluation.
+                </p>
+                <table class="data-table">
+                    <tr><th>Parameter</th><th>Value</th><th>Normal Range</th><th>Status</th></tr>
+                    <tr style="background: #FFEBEE;">
+                        <td><strong>LVEF (Biplane Simpson's)</strong></td>
+                        <td><strong>32%</strong></td>
+                        <td>≥55%</td>
+                        <td style="color: #C62828;"><strong>Severely reduced</strong></td>
+                    </tr>
+                    <tr>
+                        <td>LV End-Diastolic Diameter</td>
+                        <td>6.2 cm</td>
+                        <td>4.2-5.9 cm</td>
+                        <td style="color: #C62828;">Dilated</td>
+                    </tr>
+                    <tr>
+                        <td>LV End-Systolic Diameter</td>
+                        <td>5.1 cm</td>
+                        <td>2.5-4.0 cm</td>
+                        <td style="color: #C62828;">Dilated</td>
+                    </tr>
+                    <tr>
+                        <td>Wall Motion</td>
+                        <td>Global hypokinesis</td>
+                        <td>Normal</td>
+                        <td style="color: #C62828;">Abnormal</td>
+                    </tr>
+                    <tr>
+                        <td>Mitral Regurgitation</td>
+                        <td>Mild-moderate (functional)</td>
+                        <td>None/trace</td>
+                        <td style="color: #F57F17;">Secondary to LV dilation</td>
+                    </tr>
+                </table>
+                <p style="margin-top: 15px; padding: 12px; background: #FFEBEE; border-radius: 6px;">
+                    <strong>Diagnosis Confirmed:</strong> Non-ischemic cardiomyopathy, likely diabetic/hypertensive in etiology. 
+                    <strong>Stage C Heart Failure</strong> (structural disease with prior or current symptoms—though patient denies symptoms, 
+                    imaging confirms structural abnormality).
+                </p>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">📊 Question 1: AI Algorithm Interpretation</div>
+            <p style="margin-bottom: 15px;">The AI predicted 87.3% probability of EF ≤35%, confirmed by echo showing EF 32%. What does this case demonstrate?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q1" value="a"><strong>A)</strong> AI is replacing cardiologists in ECG interpretation</label>
+                <label class="option"><input type="radio" name="q1" value="b"><strong>B)</strong> AI detects subtle ECG patterns imperceptible to humans that predict occult LV dysfunction</label>
+                <label class="option"><input type="radio" name="q1" value="c"><strong>C)</strong> The physician misread the ECG—Q waves were present</label>
+                <label class="option"><input type="radio" name="q1" value="d"><strong>D)</strong> AI had access to prior echo data, not truly predictive</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q1', 'b')">Submit Answer</button>
+            <div id="feedback-q1" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">💊 Question 2: Clinical Utility and Screening</div>
+            <p style="margin-bottom: 15px;">Given this patient was asymptomatic, what is the primary clinical value of AI-ECG screening?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q2" value="a"><strong>A)</strong> No value—screening asymptomatic patients leads to overtreatment</label>
+                <label class="option"><input type="radio" name="q2" value="b"><strong>B)</strong> Identifies Stage B HF (structural disease, no symptoms) allowing early GDMT to prevent progression</label>
+                <label class="option"><input type="radio" name="q2" value="c"><strong>C)</strong> Replaces need for echocardiography entirely</label>
+                <label class="option"><input type="radio" name="q2" value="d"><strong>D)</strong> Only useful in symptomatic patients</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q2', 'b')">Submit Answer</button>
+            <div id="feedback-q2" class="feedback"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">🔬 Question 3: Management Decision</div>
+            <p style="margin-bottom: 15px;">Now confirmed with EF 32%, asymptomatic but with diabetes and hypertension, what is the most appropriate management?</p>
+            <div class="options">
+                <label class="option"><input type="radio" name="q3" value="a"><strong>A)</strong> Observation only since asymptomatic—wait for symptoms before treatment</label>
+                <label class="option"><input type="radio" name="q3" value="b"><strong>B)</strong> Initiate guideline-directed medical therapy (GDMT): ACEi, beta-blocker, consider SGLT2i</label>
+                <label class="option"><input type="radio" name="q3" value="c"><strong>C)</strong> Immediate ICD implantation for primary prevention</label>
+                <label class="option"><input type="radio" name="q3" value="d"><strong>D)</strong> Coronary angiography to rule out ischemic cardiomyopathy</label>
+            </div>
+            <button class="btn" onclick="checkAnswer('q3', 'b')">Submit Answer</button>
+            <div id="feedback-q3" class="feedback"></div>
+        </div>
+
+        <div class="expert-commentary">
+            <h3 style="color: #5C6BC0; margin-bottom: 15px;">👨‍⚕️ Expert Commentary</h3>
+            <p style="line-height: 1.8; margin-bottom: 15px;"><strong>This case exemplifies the transformative potential of AI in cardiovascular screening.</strong></p>
+            <p style="line-height: 1.8;"><strong>Critical Teaching Points:</strong></p>
+            <ol style="margin-left: 25px; line-height: 2;">
+                <li><strong>Mayo Clinic Study (Nature Medicine 2019):</strong> Attia et al. trained CNN on 44,959 ECG-echo pairs. Model achieved AUC 0.93 for EF ≤35%. In validation cohort, identified asymptomatic LV dysfunction that would be missed by conventional interpretation.</li>
+                <li><strong>Mechanism:</strong> AI detects patterns humans cannot see—subtle voltage changes, conduction timing, repolarization heterogeneity. These correlate with early remodeling, wall motion abnormalities. Not "magical"—based on real electrical manifestations of structural disease.</li>
+                <li><strong>Clinical Utility:</strong> Cost-effective screening for high-risk populations (diabetes, hypertension, chemotherapy exposure). ECG is $15-30; echo is $500-1000. AI-ECG first filters who needs echo. NNS ~10 (screen 10 to find 1 occult dysfunction).</li>
+                <li><strong>Stage B Heart Failure:</strong> This patient has Stage C (structural + asymptomatic but imaging confirms disease). Early GDMT initiation prevents progression to symptomatic HF, reduces mortality. SOLVD Prevention trial showed benefit in asymptomatic LV dysfunction.</li>
+                <li><strong>Implementation Barriers:</strong> AI integration into EMR/ECG workflow, physician trust in black-box models, confirmatory testing burden. FDA approval pathway for AI-ECG screening ongoing.</li>
+            </ol>
+            <p style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px; border-left: 4px solid #5C6BC0;">
+                <strong>Management:</strong> Initiate GDMT immediately: (1) Uptitrate lisinopril to max tolerated (target 40mg), (2) Add carvedilol or metoprolol succinate, (3) Add empagliflozin 10mg (SGLT2i—proven benefit in HFrEF + T2DM), (4) Optimize diabetes control, (5) Consider ICD at 40+ days if EF remains ≤35% despite GDMT, (6) Cardiac MRI to assess for ischemic vs non-ischemic etiology (guides prognosis).
+            </p>
+        </div>
+
+        <div class="case-section">
+            <h2 class="section-title">Learning Objectives</h2>
+            <ul style="line-height: 2.2; margin-left: 25px;">
+                <li>✅ Understand AI-ECG deep learning methodology for LV dysfunction prediction</li>
+                <li>✅ Interpret AI algorithm outputs and performance metrics (sensitivity, specificity, AUC)</li>
+                <li>✅ Recognize value of screening asymptomatic high-risk populations (Stage B HF)</li>
+                <li>✅ Apply Mayo Clinic study findings (44,959 patients, AUC 0.93) to clinical practice</li>
+                <li>✅ Distinguish Stage B vs Stage C heart failure and treatment implications</li>
+                <li>✅ Initiate guideline-directed medical therapy for asymptomatic LV dysfunction</li>
+                <li>✅ Understand cost-effectiveness of AI-ECG screening strategies</li>
+                <li>✅ Integrate AI predictions with confirmatory testing (echo) appropriately</li>
+            </ul>
+        </div>
+
+        <div style="background: #F5F5F5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: var(--primary-blue); margin-bottom: 15px;">📚 Key References</h3>
+            <ol style="line-height: 2;">
+                <li>Attia ZI et al. Screening for Cardiac Contractile Dysfunction Using an AI-Enabled ECG. Nature Medicine. 2019;25(1):70-74. Landmark study, 44,959 patients, AUC 0.93.</li>
+                <li>Yancy CW et al. 2017 ACC/AHA HF Guidelines. Circulation. 2017;136(6):e137-e161. Stage B HF management.</li>
+                <li>Ko WY et al. Detection of Hypertrophic Cardiomyopathy Using AI-ECG. Lancet. 2020;7(2):105-113. Similar AI approach.</li>
+                <li>SOLVD Prevention Trial. NEJM. 1992;327(10):685-691. Benefit of ACEi in asymptomatic LV dysfunction.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div style="background: var(--primary-blue); color: white; padding: 30px 20px; text-align: center; margin-top: 60px;">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;"><strong>Case 6.3: AI-ECG LV Dysfunction Prediction</strong></p>
+        <p>Module 2: Clinical Applications | Cardio AI Global Leadership Program</p>
+    </div>
+
+    <script>
+        function checkAnswer(questionId, correctAnswer) {
+            const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+            const feedback = document.getElementById(`feedback-${questionId}`);
+            if (!selected) { alert('Please select an answer first.'); return; }
+            feedback.classList.remove('correct', 'incorrect');
+            if (selected.value === correctAnswer) {
+                feedback.classList.add('correct');
+                if (questionId === 'q1') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            This is augmented intelligence at its best.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            The AI detected ECG patterns (subtle voltage changes, conduction timing, repolarization patterns) that correlate with LV dysfunction but are imperceptible to humans.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            The physician\'s conventional read was accurate—ECG appeared normal by traditional criteria.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            The AI "sees" beyond human visual limits through patterns learned from 44,959 ECG-echo pairs.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            This complements, not replaces, physician expertise.
+                        </p>
+
+                    `;
+                else if (questionId === 'q2') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Early detection of asymptomatic LV dysfunction (Stage B HF) allows initiation of GDMT (ACEi, beta-blockers, SGLT2i) before symptom onset.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            SOLVD Prevention trial showed ACEi reduced progression to symptomatic HF and mortality in asymptomatic LV dysfunction.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Early intervention prevents irreversible remodeling.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            This patient would have been missed by conventional approach—no symptoms, normal ECG by visual read.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            AI-ECG provides cost-effective screening ($15-30 ECG vs $500-1000 echo), NNS ~10.
+                        </p>
+
+                    `;
+                else if (questionId === 'q3') feedback.innerHTML = `
+                        <strong>✅ Correct!</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Despite being asymptomatic, EF 32% warrants immediate GDMT initiation.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Uptitrate ACEi (already on lisinopril—increase to target dose), add beta-blocker (carvedilol or metoprolol succinate), add SGLT2i (empagliflozin—dual benefit for HF and diabetes).
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            ICD not yet—wait 40-90 days after GDMT optimization.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Consider cardiac MRI to distinguish ischemic vs non-ischemic (guides prognosis, may influence ICD timing).
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Angiography only if ischemia suspected on advanced imaging.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Observation alone is inappropriate—missed opportunity to prevent progression.
+                        </p>
+
+                    `;
+            } else {
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `
+                        <strong>❌ Incorrect.</strong>
+
+                        <p style="margin-top: 25px; margin-bottom: 20px; line-height: 2.0;">
+                            Review: AI detects imperceptible patterns predicting LV dysfunction.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            Early detection enables Stage B HF intervention, preventing progression.
+                        </p>
+
+                        <p style="margin-bottom: 20px; line-height: 2.0;">
+                            GDMT (ACEi, BB, SGLT2i) indicated immediately despite asymptomatic status.
+                        </p>
+
+                    `;
+            }
+        }
+    </script>
+</body>
+</html>
